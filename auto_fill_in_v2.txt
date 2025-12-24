@@ -1,0 +1,84 @@
+﻿// 阻止 favicon.ico 請求，避免顯示 500 錯誤
+if (window.fetch) {
+    const originalFetch = window.fetch;
+    window.fetch = function(url, options) {
+        if (url.includes('favicon.ico')) {
+            return Promise.resolve(new Response('', { status: 204 }));
+        }
+        return originalFetch(url, options);
+    };
+}
+
+// 新增一個紅色按鈕
+const button = document.createElement('button');
+button.innerText = '自動填寫';
+button.style.backgroundColor = 'red';
+button.style.color = 'white';
+button.style.border = 'none';
+button.style.padding = '10px 20px';
+button.style.cursor = 'pointer';
+button.style.marginTop = '10px';
+
+// 定義自動填寫功能
+button.onclick = (event) => {
+    event.preventDefault();  // 防止按鈕本身的點擊事件
+
+    console.log('開始自動填寫...');
+
+    // 找到所有包含「教學評鑑問卷」的按鈕並點擊
+    const targetButton = Array.from(document.querySelectorAll('a span')).find(
+        span => span.innerText.includes('教學評鑑問卷') // 只要包含「教學評鑑問卷」
+    );
+
+    if (targetButton) {
+        const parentLink = targetButton.closest('a');
+        const onclickFunction = parentLink.getAttribute('onclick');
+        if (onclickFunction) {
+            try {
+                eval(onclickFunction); // 模擬點擊
+                console.log('已模擬點擊問卷按鈕。');
+            } catch (error) {
+                console.error('執行 onclick 時出錯：', error);
+            }
+        }
+
+        // 等待 2 秒鐘後自動填寫並點擊儲存
+        setTimeout(() => {
+            const questionNames = Array.from(new Set(
+                [...document.querySelectorAll('input[type="radio"], input[type="checkbox"]')]
+                .map(input => input.name)
+            ));
+
+            if (questionNames.length > 0) {
+                questionNames.forEach(name => {
+                    const options = document.querySelectorAll(`input[name="${name}"]`);
+                    if (options.length > 0) {
+                        options[0].checked = true; // 選擇第一個選項
+                    }
+                });
+
+                console.log("自動填寫完成，0.5秒後點擊儲存按鈕。");
+
+                // 等待 0.5 秒後點擊儲存按鈕
+                setTimeout(() => {
+                    const saveButton = Array.from(document.querySelectorAll('button.ui-button.ui-corner-all.ui-widget'))
+                        .find(b => b.textContent.trim() === '儲存'); // 修改為「儲存」
+                    if (saveButton) {
+                        saveButton.click();
+                        console.log('已點擊儲存按鈕');
+                    }
+                }, 500); // 等待0.5秒後點擊儲存按鈕
+            } else {
+                console.warn("未找到問題名稱。");
+            }
+        }, 2000); // 等待2秒後填寫
+    } else {
+        console.error('未找到符合條件的問卷按鈕。');
+    }
+};
+
+// 將按鈕插入到網頁中
+const menu = document.querySelector('.treemenu');
+if (menu) {
+    menu.appendChild(button);
+}
